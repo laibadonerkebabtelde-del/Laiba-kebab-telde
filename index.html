@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Laiba Kebab Telde</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<style>
+body { background:#121212; color:white; font-family:Arial; padding:20px; }
+input { width:100%; padding:10px; margin:5px 0; background:#1e1e1e; color:white; border:1px solid #333; }
+button { padding:10px; margin:10px 0; width:100%; background:#1db954; color:white; border:none; }
+.card { background:#1e1e1e; padding:15px; margin:10px 0; border-radius:8px; }
+h2 { color:#1db954; }
+</style>
+</head>
+<body>
+
+<h2>Laiba Kebab Telde</h2>
+
+<div id="login">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login / Register</button>
+</div>
+
+<div id="app" style="display:none;">
+
+<div class="card">
+<h3>Current Cash: <span id="cashDisplay">3160 â¬</span></h3>
+</div>
+
+<div class="card">
+<h3>Sales</h3>
+<input id="cash" placeholder="Cash">
+<input id="card" placeholder="Card">
+<input id="glovo" placeholder="Glovo">
+<input id="uber" placeholder="Uber">
+</div>
+
+<div class="card">
+<h3>Expenses (Cash Only)</h3>
+<input id="home" placeholder="Home Grocery">
+<input id="expenseName" placeholder="Expense Name">
+<input id="expenseAmount" placeholder="Expense Amount">
+<button onclick="addExpense()">Add Expense</button>
+<ul id="expenseList"></ul>
+</div>
+
+<button onclick="saveDay()">Save Day</button>
+
+<div class="card">
+<h3>Today Summary</h3>
+<p>Total Sell: <span id="totalSell">0 â¬</span></p>
+<p>Total Expenses: <span id="totalExpense">0 â¬</span></p>
+<p>Remaining Cash: <span id="remainingCash">3160 â¬</span></p>
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBCDeZ_Cr2c9gzm8QBBEcyT_eAO5Wr3q1w",
+  authDomain: "laiba-kebab-telde-70fd5.firebaseapp.com",
+  projectId: "laiba-kebab-telde-70fd5",
+  storageBucket: "laiba-kebab-telde-70fd5.firebasestorage.app",
+  messagingSenderId: "268077086919",
+  appId: "1:268077086919:web:d365415fb926d3e975a6e2"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentCash = 3160;
+let expenses = [];
+
+window.login = async function(){
+let email = document.getElementById("email").value;
+let password = document.getElementById("password").value;
+try{
+await signInWithEmailAndPassword(auth,email,password);
+}catch{
+await createUserWithEmailAndPassword(auth,email,password);
+}
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+}
+
+window.addExpense = function(){
+let name = document.getElementById("expenseName").value;
+let amount = Number(document.getElementById("expenseAmount").value);
+expenses.push({name,amount});
+let li = document.createElement("li");
+li.innerText = name+" - "+amount+" â¬";
+document.getElementById("expenseList").appendChild(li);
+document.getElementById("expenseName").value="";
+document.getElementById("expenseAmount").value="";
+}
+
+window.saveDay = function(){
+let cash = Number(document.getElementById("cash").value)||0;
+let card = Number(document.getElementById("card").value)||0;
+let glovo = Number(document.getElementById("glovo").value)||0;
+let uber = Number(document.getElementById("uber").value)||0;
+let home = Number(document.getElementById("home").value)||0;
+
+let totalSell = cash+card+glovo+uber;
+let totalExpense = home + expenses.reduce((a,b)=>a+b.amount,0);
+currentCash = currentCash + cash - totalExpense;
+
+document.getElementById("totalSell").innerText=totalSell+" â¬";
+document.getElementById("totalExpense").innerText=totalExpense+" â¬";
+document.getElementById("remainingCash").innerText=currentCash+" â¬";
+document.getElementById("cashDisplay").innerText=currentCash+" â¬";
+
+expenses=[];
+document.getElementById("expenseList").innerHTML="";
+alert("Saved Successfully");
+}
+</script>
+
+</body>
+</html>
